@@ -2575,7 +2575,8 @@ class beachball3d:
         ################################################################################################################################################################################
         app.disable_clip()
         return app.pv_plotter
-    def plot2d(self, ax_polar=None, wave_type='P', binarization=False, hemisphere='lower', proj_method='Schmidt',
+    def plot2d(self, ax_polar=None, wave_type='P', binarization=False, flag_abs_amp=False, flag_norm=False,
+                hemisphere='lower', proj_method='Schmidt',
                 plot_zero_contour=True, color_zero_contour='k', plot_zero_contour_width=0.5,
                 plot_tbp=True, color_tbp='y', plot_dc_nodal_planes=True, color_nodal_planes='gray',
                 cmap='RdBu_r', diverging_clim=True, radius=1.0, resolution_step_deg=1, markersize=5,
@@ -2603,6 +2604,11 @@ class beachball3d:
             proj_r = beachball3d.schmidt_phi2r(phi, radius, hemisphere=='lower' )
             rr, tt = np.meshgrid(proj_r, theta)
             values = dict_radiation[wave_type].reshape(theta_mesh.shape).T
+            if flag_abs_amp:
+                values = np.abs(values)
+            if flag_norm:
+                scale = 1/max( np.max(values), -np.min(values) )
+                values *= scale
             if ax_polar is None:
                 fig, ax_polar = plt.subplots(subplot_kw={'projection': 'polar'})
             if diverging_clim:
@@ -2615,7 +2621,7 @@ class beachball3d:
             ########## plot radiations
             im = ax_polar.pcolormesh(tt, rr, values, shading='gouraud', cmap=cmap, vmin=clim[0], vmax=clim[1] )
             if cax is not None:
-                plt.colorbar(im, cax=cax, orientation='horizontal')
+                plt.colorbar(im, cax=cax, orientation='vertical')
             if plot_zero_contour:
                 if values.min() < 0.0 < values.max():
                     contours = ax_polar.contour(tt, rr, values, levels=[0.0], colors=color_zero_contour, linewidths=plot_zero_contour_width)
