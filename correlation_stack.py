@@ -1264,6 +1264,7 @@ class CS_InterRcv:
         log_print( 2, 'evlo:        ', evlo_rad.shape, evlo_rad.dtype)
         log_print( 2, 'evla:        ', evla_rad.shape, evla_rad.dtype, flush=True)
         #
+        flag_use_different_2nd = False
         if (zne_mat_f32_2nd is not None) and (not self.dummy_cc):
             if zne_mat_f32_2nd.shape != zne_mat_f32.shape:
                 raise ValueError('The shape of `zne_mat_f32_2nd` is not the same as `zne_mat_f32`!')
